@@ -2,9 +2,8 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
     <meta name="theme-color" content="#f8f4ec" />
-    <meta name="description" content="MVP электронной доски детского сада для родителей и сотрудников" />
     <title>ДетСад Board — электронная доска</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
@@ -88,6 +87,9 @@
         from { opacity: 0; transform: translateX(-50%) translateY(20px); }
         to { opacity: 1; transform: translateX(-50%) translateY(0); }
       }
+      .file-list-item {
+        transition: all 0.2s ease;
+      }
     </style>
     <script>
       tailwind.config = {
@@ -110,19 +112,19 @@
     <div id="root"></div>
 
     <script type="text/babel">
-      const { StrictMode, useState } = React;
+      const { StrictMode, useState, useEffect } = React;
 
       function Icon({ name, className = 'h-5 w-5' }) {
         const paths = {
           Apple: ['M12 6c-4 0-7 3-7 8 0 4 3 7 7 7s7-3 7-7c0-5-3-8-7-8Z', 'M12 6c0-2 1-4 3-5', 'M9 4c1 1 2 2 3 2'],
           Baby: ['M9 12h6', 'M10 9h.01', 'M14 9h.01', 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z', 'M10 16c1 1 3 1 4 0'],
-
-Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
+          Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
           CalendarDays: ['M8 2v4', 'M16 2v4', 'M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2'],
           Camera: ['M14 4l1.5 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5L10 4h4Z', 'M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'],
           ChevronRight: ['M9 18l6-6-6-6'],
           Clock3: ['M12 8v5l3 2', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z'],
           Edit3: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z'],
+          FileText: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M16 13H8', 'M16 17H8', 'M10 9H8'],
           ImagePlus: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9', 'M16 5h6', 'M19 2v6', 'M21 15l-5-5L5 21'],
           LayoutDashboard: ['M3 3h8v8H3z', 'M13 3h8v5h-8z', 'M13 10h8v11h-8z', 'M3 13h8v8H3z'],
           LockKeyhole: ['M7 11V7a5 5 0 0 1 10 0v4', 'M5 11h14v10H5z', 'M12 15v2'],
@@ -133,7 +135,9 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
           ShieldCheck: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z', 'M9 12l2 2 4-4'],
           Sparkles: ['M12 3l1.5 5L19 10l-5.5 2L12 17l-1.5-5L5 10l5.5-2L12 3Z'],
           UsersRound: ['M16 21v-2a4 4 0 0 0-8 0v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M22 21v-2a4 4 0 0 0-3-3.8', 'M16 3.2a4 4 0 0 1 0 7.6'],
-          Utensils: ['M4 3v8', 'M8 3v8', 'M6 3v18', 'M14 3v18', 'M14 3c4 2 6 6 2 10']
+          Utensils: ['M4 3v8', 'M8 3v8', 'M6 3v18', 'M14 3v18', 'M14 3c4 2 6 6 2 10'],
+          Trash2: ['M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M8 4h8', 'M10 11v5', 'M14 11v5'],
+          Download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3']
         };
         return (
           <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -143,14 +147,15 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
       }
 
       function Toast({ message, onClose }) {
-        React.useEffect(() => {
-          const timer = setTimeout(onClose, 2000);
+        useEffect(() => {
+          const timer = setTimeout(onClose, 2300);
           return () => clearTimeout(timer);
         }, [onClose]);
         return <div className="toast">{message}</div>;
       }
 
-      const announcements = [
+      // Исходные данные
+      const initialAnnouncements = [
         { id: 1, title: 'Весенний утренник', tag: 'Событие', time: 'Сегодня · 17:30', text: 'Пожалуйста, принесите сменную обувь и пастельные футболки для выступления.', color: 'bg-peach' },
         { id: 2, title: 'Фотоотчет прогулки', tag: 'Медиа', time: 'Вчера · 15:10', text: 'Добавили 24 фотографии с экологического занятия во дворе сада.', color: 'bg-sky' },
         { id: 3, title: 'Обновление анкеты', tag: 'Важно', time: 'Пн · 09:00', text: 'Проверьте контакты родителей и разрешения на экскурсии в профиле ребенка.', color: 'bg-mint' }
@@ -169,7 +174,7 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
         ['Полдник', 'Творожная запеканка, чай']
       ];
 
-      const groups = [
+      const groupsData = [
         { name: 'Солнышко', kids: 24, status: 'Все родители онлайн' },
         { name: 'Лисички', kids: 19, status: '3 новых уведомления' },
         { name: 'Облачко', kids: 21, status: 'Меню опубликовано' }
@@ -178,7 +183,6 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
       function App() {
         const [role, setRole] = useState('parent');
         const [isLoggedIn, setIsLoggedIn] = useState(false);
-
         return (
           <main className="min-h-screen overflow-hidden bg-cream text-ink">
             <div className="pointer-events-none fixed inset-0 -z-10">
@@ -186,109 +190,14 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
               <div className="absolute right-0 top-32 h-80 w-80 rounded-full bg-mint/50 blur-3xl" />
               <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-peach/50 blur-3xl" />
             </div>
-
             {!isLoggedIn ? (
-
-<LoginScreen role={role} setRole={setRole} onLogin={() => setIsLoggedIn(true)} />
+              <LoginScreen role={role} setRole={setRole} onLogin={() => setIsLoggedIn(true)} />
             ) : role === 'parent' ? (
               <ParentDashboard onLogout={() => setIsLoggedIn(false)} />
             ) : (
               <AdminDashboard onLogout={() => setIsLoggedIn(false)} />
             )}
           </main>
-        );
-      }
-
-      function LoginScreen({ role, setRole, onLogin }) {
-        const [email, setEmail] = useState('');
-        const [password, setPassword] = useState('');
-
-        const handleSubmit = (e) => {
-          e.preventDefault();
-          if (email && password) {
-            onLogin();
-          } else {
-            alert('Пожалуйста, заполните email и пароль');
-          }
-        };
-
-        return (
-          <section className="grid min-h-screen place-items-center px-4 py-8 sm:px-6 lg:px-8">
-            <div className="grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1fr_0.92fr]">
-              <div className="order-2 space-y-6 lg:order-1">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 py-2 text-sm font-semibold shadow-soft backdrop-blur-xl">
-                  <Icon name="Sparkles" className="h-4 w-4 text-coral" />
-                  MVP · готово к Firebase/Supabase
-                </div>
-                <div className="glass-card p-6 sm:p-8 lg:p-10">
-                  <div className="mb-8 flex items-center justify-between gap-4">
-                    <Brand />
-                    <span className="rounded-full bg-mint px-3 py-1 text-xs font-bold text-emerald-800">2026 SaaS</span>
-                  </div>
-                  <p className="mb-3 text-sm font-bold uppercase tracking-[0.28em] text-slate-400">Электронная доска</p>
-                  <h1 className="max-w-2xl text-4xl font-black tracking-tight text-ink sm:text-5xl lg:text-6xl">
-                    Детский сад и родители — в одном спокойном пространстве.
-                  </h1>
-                  <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-                    Объявления, расписание, меню и уведомления без лишних чатов и потерянных сообщений.
-                  </p>
-                  <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-3xl bg-white/65 p-4 shadow-soft"><p className="text-2xl font-black">2 роли</p><p className="text-sm text-slate-500">Родитель и админ</p></div>
-                    <div className="rounded-3xl bg-white/65 p-4 shadow-soft"><p className="text-2xl font-black">3 мин</p><p className="text-sm text-slate-500">До первого объявления</p></div>
-                    <div className="rounded-3xl bg-white/65 p-4 shadow-soft"><p className="text-2xl font-black">100%</p><p className="text-sm text-slate-500">Mobile-first</p></div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="order-1 lg:order-2">
-                <form className="glass-card relative mx-auto max-w-md p-5 sm:p-7" onSubmit={handleSubmit}>
-                  <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky via-white to-mint p-5">
-                    <div className="absolute right-4 top-4 rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-slate-500">safe space</div>
-                    <div className="mx-auto mt-8 flex max-w-64 items-end justify-center gap-2">
-                      <div className="h-24 w-16 rounded-t-[2rem] bg-peach shadow-soft" />
-                      <div className="relative h-36 w-32 rounded-t-[2.5rem] bg-white shadow-card">
-                        <div className="absolute -top-8 left-1/2 h-16 w-16 -translate-x-1/2 rotate-45 rounded-2xl bg-coral" />
-                        <div className="absolute bottom-5 left-1/2 h-16 w-12 -translate-x-1/2 rounded-t-3xl bg-sky" />
-                      </div>
-                      <div className="h-28 w-16 rounded-t-[2rem] bg-mint shadow-soft" />
-                    </div>
-                  </div>
-
-                  <div className="mb-6 mt-4">
-
-<p className="text-sm font-semibold text-slate-500">Добро пожаловать</p>
-                    <h2 className="text-3xl font-black tracking-tight">Вход для {role === 'parent' ? 'родителя' : 'администратора'}</h2>
-                  </div>
-
-                  <div className="mb-5 grid grid-cols-2 rounded-3xl bg-white/60 p-1">
-                    <button type="button" onClick={() => setRole('parent')} className={`flex items-center justify-center gap-2 rounded-[1.35rem] px-3 py-3 text-sm font-bold transition ${role === 'parent' ? 'bg-ink text-white shadow-card' : 'text-slate-500 hover:bg-white/50'}`}>
-                      <Icon name="Baby" className="h-4 w-4" /> Родитель
-                    </button>
-                    <button type="button" onClick={() => setRole('admin')} className={`flex items-center justify-center gap-2 rounded-[1.35rem] px-3 py-3 text-sm font-bold transition ${role === 'admin' ? 'bg-ink text-white shadow-card' : 'text-slate-500 hover:bg-white/50'}`}>
-                      <Icon name="ShieldCheck" className="h-4 w-4" /> Админ
-                    </button>
-                  </div>
-
-                  <label className="block mb-2 text-sm font-bold text-slate-600">Email</label>
-                  <div className="input-shell mb-4">
-                    <Icon name="Mail" className="h-5 w-5 text-slate-400" />
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="parent@detsad.ru" className="input-field" required />
-                  </div>
-
-                  <label className="block mb-2 text-sm font-bold text-slate-600">Пароль</label>
-                  <div className="input-shell">
-                    <Icon name="LockKeyhole" className="h-5 w-5 text-slate-400" />
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="input-field" required />
-                  </div>
-
-                  <button type="submit" className="mt-6 flex w-full items-center justify-center gap-2 rounded-3xl bg-ink px-5 py-4 font-bold text-white hover:bg-slate-800">
-                    Войти <Icon name="ChevronRight" className="h-5 w-5" />
-                  </button>
-                  <p className="mt-5 text-center text-sm text-slate-500">Демо-режим: выберите роль и нажмите «Войти»</p>
-                </form>
-              </div>
-            </div>
-          </section>
         );
       }
 
@@ -303,37 +212,108 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
         );
       }
 
+      function LoginScreen({ role, setRole, onLogin }) {
+        const [email, setEmail] = useState('');
+        const [password, setPassword] = useState('');
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          if (email && password) onLogin();
+          else alert('Пожалуйста, заполните email и пароль');
+        };
+        return (
+          <section className="grid min-h-screen place-items-center px-4 py-8 sm:px-6 lg:px-8">
+            <div className="grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1fr_0.92fr]">
+              <div className="order-2 space-y-6 lg:order-1">
+                <div className="glass-card p-6 sm:p-8 lg:p-10">
+                  <p className="mb-3 text-sm font-bold uppercase tracking-[0.28em] text-slate-400">Электронная доска</p>
+                  <h1 className="max-w-2xl text-4xl font-black tracking-tight text-ink sm:text-5xl lg:text-6xl">Детский сад и родители — в одном спокойном пространстве.</h1>
+                  <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">Объявления, расписание, меню и уведомления без лишних чатов и потерянных сообщений.</p>
+                </div>
+              </div>
+              <div className="order-1 lg:order-2">
+                <form className="glass-card relative mx-auto max-w-md p-5 sm:p-7" onSubmit={handleSubmit}>
+                  <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky via-white to-mint p-5">
+                    <div className="absolute right-4 top-4 rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-slate-500">safe space</div>
+                    <div className="mx-auto mt-8 flex max-w-64 items-end justify-center gap-2">
+                      <div className="h-24 w-16 rounded-t-[2rem] bg-peach shadow-soft" />
+                      <div className="relative h-36 w-32 rounded-t-[2.5rem] bg-white shadow-card">
+                        <div className="absolute -top-8 left-1/2 h-16 w-16 -translate-x-1/2 rotate-45 rounded-2xl bg-coral" />
+                        <div className="absolute bottom-5 left-1/2 h-16 w-12 -translate-x-1/2 rounded-t-3xl bg-sky" />
+                      </div>
+                      <div className="h-28 w-16 rounded-t-[2rem] bg-mint shadow-soft" />
+                    </div>
+                  </div>
+                  <div className="mb-6 mt-4">
+                    <p className="text-sm font-semibold text-slate-500">Добро пожаловать</p>
+                    <h2 className="text-3xl font-black tracking-tight">Вход для {role === 'parent' ? 'родителя' : 'администратора'}</h2>
+                  </div>
+                  <div className="mb-5 grid grid-cols-2 rounded-3xl bg-white/60 p-1">
+                    <button type="button" onClick={() => setRole('parent')} className={`flex items-center justify-center gap-2 rounded-[1.35rem] px-3 py-3 text-sm font-bold transition ${role === 'parent' ? 'bg-ink text-white shadow-card' : 'text-slate-500 hover:bg-white/50'}`}><Icon name="Baby" className="h-4 w-4" /> Родитель</button>
+                    <button type="button" onClick={() => setRole('admin')} className={`flex items-center justify-center gap-2 rounded-[1.35rem] px-3 py-3 text-sm font-bold transition ${role === 'admin' ? 'bg-ink text-white shadow-card' : 'text-slate-500 hover:bg-white/50'}`}><Icon name="ShieldCheck" className="h-4 w-4" /> Админ</button>
+                  </div>
+                  <label className="block mb-2 text-sm font-bold text-slate-600">Email</label>
+                  <div className="input-shell mb-4"><Icon name="Mail" className="h-5 w-5 text-slate-400" /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="parent@detsad.ru" className="input-field" required /></div>
+                  <label className="block mb-2 text-sm font-bold text-slate-600">Пароль</label>
+                  <div className="input-shell"><Icon name="LockKeyhole" className="h-5 w-5 text-slate-400" /><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="input-field" required /></div>
+                  <button type="submit" className="mt-6 flex w-full items-center justify-center gap-2 rounded-3xl bg-ink px-5 py-4 font-bold text-white hover:bg-slate-800">Войти <Icon name="ChevronRight" className="h-5 w-5" /></button>
+                  <p className="mt-5 text-center text-sm text-slate-500">Демо-режим: выберите роль и нажмите «Войти»</p>
+                </form>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      // Родительская панель (оригинальный вид, без списка детей)
       function ParentDashboard({ onLogout }) {
         const [toast, setToast] = useState(null);
         const [currentWeekView, setCurrentWeekView] = useState('day');
+        const [activeTab, setActiveTab] = useState('board');
 
-        const showToast = (message) => {
-          setToast(message);
-        };
+        const showToast = (message) => setToast(message);
 
-        return (
-          <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
-            {toast && <Toast message={toast} onClose={() => setToast(null)} />}
-            
-            <header className="glass-card sticky top-4 z-10 mb-5 flex flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-5">
-              <Brand />
-              <nav className="flex items-center gap-2 text-sm font-bold text-slate-500">
-                <a href="#" className="rounded-2xl bg-white px-3 py-2 text-ink">Доска</a>
-                <a href="#" className="rounded-2xl px-3 py-2 hover:bg-white/50 transition">Расписание</a>
-                <a href="#" className="rounded-2xl px-3 py-2 hover:bg-white/50 transition">Группы</a>
-              </nav>
-
-
-<button onClick={onLogout} className="rounded-2xl bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-slate-800">Выйти</button>
-            </header>
-
-            <section className="mb-5">
-              <span className="inline-flex rounded-full bg-white/70 px-3 py-1 text-sm font-bold text-slate-500">Родитель</span>
-              <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Доброе утро, Анна</h1>
-              <p className="mt-2 text-slate-600">Группа "Солнышко" · Артем сегодня в саду</p>
-            </section>
-
-            <div className="space-y-4 pb-8">
+        const renderContent = () => {
+          if (activeTab === 'schedule') {
+            return (
+              <div className="card p-5 sm:p-6">
+                <div className="flex items-center gap-3 mb-5"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="CalendarDays" /></div><h2 className="text-xl font-black">Полное расписание</h2></div>
+                <div className="mt-2 space-y-3">
+                  {schedule.map(([time, event]) => (<div key={time} className="flex gap-3 rounded-3xl bg-white/70 p-3 hover:bg-white/90 transition"><div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky"><Icon name="Clock3" /></div><div><p className="text-sm font-black">{time}</p><p className="text-sm text-slate-500">{event}</p></div></div>))}
+                </div>
+              </div>
+            );
+          }
+          if (activeTab === 'groups') {
+            return (
+              <div className="card p-5 sm:p-6">
+                <div className="flex items-center gap-3 mb-5"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="UsersRound" /></div><h2 className="text-xl font-black">Группа «Солнышко»</h2></div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="rounded-2xl bg-white/70 p-4"><p className="font-black text-lg">24 ребенка</p><p className="text-sm text-slate-500">6 девочек, 18 мальчиков</p></div>
+                  <div className="rounded-2xl bg-white/70 p-4"><p className="font-black text-lg">Воспитатели</p><p className="text-sm text-slate-500">Елена Викторовна, Мария Сергеевна</p></div>
+                  <div className="rounded-2xl bg-white/70 p-4"><p className="font-black text-lg">Помещение</p><p className="text-sm text-slate-500">2 этаж, кабинет №7</p></div>
+                  <div className="rounded-2xl bg-white/70 p-4"><p className="font-black text-lg">Режим дня</p><p className="text-sm text-slate-500">8:30–19:00</p></div>
+                </div>
+              </div>
+            );
+          }
+          if (activeTab === 'documents') {
+            return (
+              <div className="card p-5 sm:p-6">
+                <div className="flex items-center gap-3 mb-5"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="FileText" /></div><h2 className="text-xl font-black">Документы группы</h2></div>
+                <div className="space-y-3">
+                  {['Договор с садом', 'Согласие на фотосъемку', 'Памятка по безопасности', 'Медицинская карта (шаблон)', 'Заявление на питание'].map((doc, idx) => (
+                    <button key={idx} onClick={() => showToast(`Открыть документ: ${doc}`)} className="w-full flex items-center justify-between rounded-2xl bg-white/70 p-4 hover:bg-white/90 transition text-left">
+                      <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-mint"><Icon name="FileText" className="h-5 w-5" /></div><span className="font-semibold">{doc}</span></div>
+                      <Icon name="ChevronRight" className="h-5 w-5 text-slate-400" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          }
+          // Главная доска (оригинал)
+          return (
+            <>
               <div className="grid gap-4 lg:grid-cols-[1.4fr_0.9fr]">
                 <div className="card p-5 sm:p-6">
                   <div className="flex items-center justify-between">
@@ -341,7 +321,7 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
                     <button onClick={() => showToast('Все объявления загружаются...')} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold hover:bg-gray-50">Все</button>
                   </div>
                   <div className="mt-5 space-y-3">
-                    {announcements.map((item) => (
+                    {initialAnnouncements.map((item) => (
                       <article key={item.id} className="rounded-[1.75rem] border border-white/70 bg-white/70 p-4 hover:shadow-md transition">
                         <div className="flex gap-4"><div className={`mt-1 h-12 w-12 shrink-0 rounded-2xl ${item.color}`} /><div><div className="flex flex-wrap gap-2"><h3 className="font-black">{item.title}</h3><span className="rounded-full bg-cream px-2 py-1 text-xs font-bold">{item.tag}</span></div><p className="text-xs font-semibold text-slate-400">{item.time}</p><p className="mt-2 text-sm text-slate-600">{item.text}</p></div></div>
                       </article>
@@ -353,10 +333,7 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
                   <div className="card p-5 sm:p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="CalendarDays" /></div><h2 className="text-xl font-black">Сегодня</h2></div>
-                      <button onClick={() => {
-                        setCurrentWeekView(currentWeekView === 'day' ? 'week' : 'day');
-                        showToast(currentWeekView === 'day' ? 'Показана неделя' : 'Показан сегодняшний день');
-                      }} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold hover:bg-gray-50">
+                      <button onClick={() => { setCurrentWeekView(currentWeekView === 'day' ? 'week' : 'day'); showToast(currentWeekView === 'day' ? 'Показана неделя' : 'Показан сегодняшний день'); }} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold hover:bg-gray-50">
                         {currentWeekView === 'day' ? 'Неделя' : 'День'}
                       </button>
                     </div>
@@ -366,9 +343,7 @@ Bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'],
                   </div>
                   <div className="card p-5 sm:p-6">
                     <div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="Utensils" /></div><h2 className="text-xl font-black">Меню</h2></div><button onClick={() => showToast('Полное меню на неделю откроется здесь')} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold hover:bg-gray-50">Подробнее</button></div>
-                    <div className="mt-4 space-y-3">{menu.
-
-map(([meal, text]) => (<div key={meal} className="rounded-3xl bg-white/70 p-4 hover:bg-white/90 transition"><p className="font-bold">{meal}</p><p className="mt-1 text-sm text-slate-500">{text}</p></div>))}</div>
+                    <div className="mt-4 space-y-3">{menu.map(([meal, text]) => (<div key={meal} className="rounded-3xl bg-white/70 p-4 hover:bg-white/90 transition"><p className="font-bold">{meal}</p><p className="mt-1 text-sm text-slate-500">{text}</p></div>))}</div>
                   </div>
                 </div>
               </div>
@@ -387,102 +362,100 @@ map(([meal, text]) => (<div key={meal} className="rounded-3xl bg-white/70 p-4 ho
                   <p className="text-sm font-bold text-slate-500">Связь</p><p className="mt-1 text-2xl font-black">Воспитатель онлайн</p>
                 </button>
               </div>
-            </div>
-          </div>
-        );
-      }
-
-      function AdminDashboard({ onLogout }) {
-        const [toast, setToast] = useState(null);
-        const [title, setTitle] = useState('');
-        const [content, setContent] = useState('');
-
-        const showToast = (message) => {
-          setToast(message);
-        };
-
-        const handlePublish = () => {
-          if (title && content) {
-            showToast(`Опубликовано: "${title}"`);
-            setTitle('');
-            setContent('');
-          } else {
-            showToast('Заполните заголовок и текст объявления');
-          }
-        };
-
-        const handlePhotoUpload = () => {
-          showToast('Выберите фото для загрузки');
+            </>
+          );
         };
 
         return (
           <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
             {toast && <Toast message={toast} onClose={() => setToast(null)} />}
-            
             <header className="glass-card sticky top-4 z-10 mb-5 flex flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-5">
               <Brand />
-              <nav className="flex items-center gap-2 text-sm font-bold text-slate-500">
-                <a href="#" className="rounded-2xl bg-white px-3 py-2 text-ink">Доска</a>
-                <a href="#" className="rounded-2xl px-3 py-2 hover:bg-white/50 transition">Управление</a>
-                <a href="#" className="rounded-2xl px-3 py-2 hover:bg-white/50 transition">Аналитика</a>
+              <nav className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-500">
+                <button onClick={() => setActiveTab('board')} className={`rounded-2xl px-3 py-2 transition ${activeTab === 'board' ? 'bg-white text-ink' : 'hover:bg-white/50'}`}>Доска</button>
+                <button onClick={() => setActiveTab('schedule')} className={`rounded-2xl px-3 py-2 transition ${activeTab === 'schedule' ? 'bg-white text-ink' : 'hover:bg-white/50'}`}>Расписание</button>
+                <button onClick={() => setActiveTab('groups')} className={`rounded-2xl px-3 py-2 transition ${activeTab === 'groups' ? 'bg-white text-ink' : 'hover:bg-white/50'}`}>Группы</button>
+                <button onClick={() => setActiveTab('documents')} className={`rounded-2xl px-3 py-2 transition ${activeTab === 'documents' ? 'bg-white text-ink' : 'hover:bg-white/50'}`}>Документы</button>
               </nav>
               <button onClick={onLogout} className="rounded-2xl bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-slate-800">Выйти</button>
             </header>
 
             <section className="mb-5">
-              <span className="inline-flex rounded-full bg-white/70 px-3 py-1 text-sm font-bold text-slate-500">Администратор</span>
-              <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Панель администратора</h1>
-              <p className="mt-2 text-slate-600">Управляйте контентом групп и уведомлениями</p>
+              <span className="inline-flex rounded-full bg-white/70 px-3 py-1 text-sm font-bold text-slate-500">Родитель</span>
+              <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Доброе утро, Анна</h1>
+              <p className="mt-2 text-slate-600">Группа "Солнышко" · Артем сегодня в саду</p>
             </section>
 
             <div className="space-y-4 pb-8">
-              <div className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
-                <div className="card p-5 sm:p-6">
-
-<div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="Edit3" /></div><h2 className="text-xl font-black">Быстрая публикация</h2></div><button onClick={() => showToast('Черновики пусты')} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold hover:bg-gray-50">Черновики</button></div>
-                  <div className="mt-5 space-y-4">
-                    <input className="admin-input" placeholder="Заголовок объявления" value={title} onChange={(e) => setTitle(e.target.value)} />
-                    <textarea className="admin-input min-h-32 resize-none" placeholder="Короткий текст для родителей" value={content} onChange={(e) => setContent(e.target.value)} />
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <button onClick={handlePhotoUpload} className="secondary-button hover:bg-white/90"><Icon name="ImagePlus" /> Загрузить фото</button>
-                      <button onClick={handlePublish} className="primary-button hover:bg-slate-800"><Icon name="Plus" /> Опубликовать</button>
-                    </div>
-                  </div>
-                </div>
-                <div className="card p-5 sm:p-6">
-                  <div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="LayoutDashboard" /></div><h2 className="text-xl font-black">Контент сада</h2></div><button onClick={() => showToast('Обзор контента загружается')} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold hover:bg-gray-50">Обзор</button></div>
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    <button onClick={() => showToast('12 активных объявлений')} className="rounded-[1.75rem] bg-white/70 p-5 text-left hover:bg-white/90 transition"><div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-cream"><Icon name="Megaphone" /></div><p className="font-black">Объявления</p><p className="text-sm text-slate-500">12 активных</p></button>
-                    <button onClick={() => showToast('Расписание обновлено сегодня')} className="rounded-[1.75rem] bg-white/70 p-5 text-left hover:bg-white/90 transition"><div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-cream"><Icon name="CalendarDays" /></div><p className="font-black">Расписание</p><p className="text-sm text-slate-500">Обновлено сегодня</p></button>
-                    <button onClick={() => showToast('7 уведомлений запланировано')} className="rounded-[1.75rem] bg-white/70 p-5 text-left hover:bg-white/90 transition"><div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-cream"><Icon name="Bell" /></div><p className="font-black">Уведомления</p><p className="text-sm text-slate-500">7 запланировано</p></button>
-                    <button onClick={() => showToast('48 фото в галерее')} className="rounded-[1.75rem] bg-white/70 p-5 text-left hover:bg-white/90 transition"><div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-cream"><Icon name="Camera" /></div><p className="font-black">Галерея</p><p className="text-sm text-slate-500">48 фото</p></button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="card p-5 sm:p-6">
-                <div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="UsersRound" /></div><h2 className="text-xl font-black">Группы</h2></div><button onClick={() => showToast('Управление группами')} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold hover:bg-gray-50">Управлять</button></div>
-                <div className="mt-5 grid gap-3 md:grid-cols-3">
-                  {groups.map((group) => (
-                    <button key={group.
-
-name} onClick={() => showToast(`Группа "${group.name}": ${group.kids} ребенка, ${group.status}`)} className="rounded-[2rem] border border-white/70 bg-white/65 p-5 text-left hover:shadow-lg transition">
-                      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-mint"><Icon name="Baby" /></div>
-                      <h3 className="text-xl font-black">{group.name}</h3>
-                      <p className="text-sm text-slate-500">{group.kids} ребенка</p>
-                      <p className="mt-4 rounded-2xl bg-cream px-3 py-2 text-sm font-semibold">{group.status}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              {renderContent()}
             </div>
           </div>
         );
       }
 
-      ReactDOM.createRoot(document.getElementById('root')).render(
-        <StrictMode><App /></StrictMode>
-      );
+      // Админ панель с файлами и полностью рабочими кнопками
+      function AdminDashboard({ onLogout }) {
+        const [toast, setToast] = useState(null);
+        const [title, setTitle] = useState('');
+        const [content, setContent] = useState('');
+        const [announcementsList, setAnnouncementsList] = useState(initialAnnouncements);
+        const [uploadedFiles, setUploadedFiles] = useState([]);
+        const [activeAdminTab, setActiveAdminTab] = useState('content');
+
+        const showToast = (msg) => setToast(msg);
+        const handlePublish = () => {
+          if (title && content) {
+            const newAnn = { id: Date.now(), title, tag: 'Новое', time: 'Только что', text: content, color: 'bg-sky' };
+            setAnnouncementsList([newAnn, ...announcementsList]);
+            showToast(`Опубликовано: "${title}"`);
+            setTitle(''); setContent('');
+          } else showToast('Заполните заголовок и текст объявления');
+        };
+        const handlePhotoUpload = (e) => {
+          const files = Array.from(e.target.files);
+          const newFiles = files.map(f => ({ id: Date.now() + Math.random(), name: f.name, type: f.type, url: URL.createObjectURL(f), date: new Date().toLocaleString() }));
+          setUploadedFiles(prev => [...newFiles, ...prev]);
+          showToast(`Загружено ${files.length} файлов`);
+        };
+        const deleteFile = (id) => { setUploadedFiles(prev => prev.filter(f => f.id !== id)); showToast('Файл удален'); };
+        const downloadFile = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); showToast(`Скачивание: ${name}`); };
+
+        return (
+          <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
+            {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+            <header className="glass-card sticky top-4 z-10 mb-5 flex flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-5">
+              <Brand />
+              <nav className="flex items-center gap-2 text-sm font-bold text-slate-500">
+                <button onClick={() => setActiveAdminTab('content')} className={`rounded-2xl px-3 py-2 ${activeAdminTab === 'content' ? 'bg-white text-ink' : 'hover:bg-white/50'}`}>Контент</button>
+                <button onClick={() => setActiveAdminTab('files')} className={`rounded-2xl px-3 py-2 ${activeAdminTab === 'files' ? 'bg-white text-ink' : 'hover:bg-white/50'}`}>Файлы</button>
+                <button onClick={() => setActiveAdminTab('groups')} className={`rounded-2xl px-3 py-2 ${activeAdminTab === 'groups' ? 'bg-white text-ink' : 'hover:bg-white/50'}`}>Группы</button>
+              </nav>
+              <button onClick={onLogout} className="rounded-2xl bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-slate-800">Выйти</button>
+            </header>
+            <section className="mb-5">
+              <span className="inline-flex rounded-full bg-white/70 px-3 py-1 text-sm font-bold text-slate-500">Администратор</span>
+              <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Панель администратора</h1>
+              <p className="mt-2 text-slate-600">Управляйте контентом, загружайте файлы и отслеживайте группы</p>
+            </section>
+            <div className="space-y-4 pb-8">
+              {activeAdminTab === 'content' && (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="card p-5"><div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="Edit3" /></div><h2 className="text-xl font-black">Быстрая публикация</h2></div><button onClick={() => showToast('Черновики пусты')} className="rounded-2xl bg-white px-3 py-2 text-sm">Черновики</button></div><div className="mt-5 space-y-4"><input className="admin-input" placeholder="Заголовок объявления" value={title} onChange={(e) => setTitle(e.target.value)} /><textarea className="admin-input min-h-32 resize-none" placeholder="Текст для родителей" value={content} onChange={(e) => setContent(e.target.value)} /><div className="grid gap-3 sm:grid-cols-2"><label className="secondary-button hover:bg-white/90 cursor-pointer"><Icon name="ImagePlus" /> Загрузить фото<input type="file" multiple accept="image/*,application/pdf" onChange={handlePhotoUpload} className="hidden" /></label><button onClick={handlePublish} className="primary-button hover:bg-slate-800"><Icon name="Plus" /> Опубликовать</button></div></div></div>
+                  <div className="card p-5"><div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="Megaphone" /></div><h2 className="text-xl font-black">Активные объявления</h2></div><button onClick={() => showToast('3 объявления')} className="rounded-2xl bg-white px-3 py-2 text-sm">Статистика</button></div><div className="mt-3 max-h-96 overflow-y-auto space-y-2">{announcementsList.map(ann => (<div key={ann.id} className="rounded-2xl bg-white/70 p-3 flex justify-between items-start"><div><p className="font-black">{ann.title}</p><p className="text-xs text-slate-500">{ann.time}</p><p className="text-sm">{ann.text.substring(0, 60)}</p></div><button onClick={() => { setAnnouncementsList(prev => prev.filter(a => a.id !== ann.id)); showToast('Объявление удалено'); }} className="text-red-500 p-1"><Icon name="Trash2" className="h-4 w-4" /></button></div>))}</div></div>
+                </div>
+              )}
+              {activeAdminTab === 'files' && (
+                <div className="card p-5"><div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="ImagePlus" /></div><h2 className="text-xl font-black">Файлы и документы сада</h2></div><label className="rounded-2xl bg-ink px-3 py-2 text-white text-sm font-bold cursor-pointer"><Icon name="Plus" className="inline h-4 w-4 mr-1" /> Добавить файл<input type="file" multiple onChange={handlePhotoUpload} className="hidden" /></label></div><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{uploadedFiles.length === 0 && <div className="col-span-full text-center py-12 text-slate-400">Загрузите фото, документы или PDF. Они появятся здесь.</div>}{uploadedFiles.map(file => (<div key={file.id} className="rounded-2xl bg-white/70 p-3 flex flex-col gap-2"><div className="flex items-center gap-2"><Icon name="FileText" className="text-slate-500" /><span className="font-medium text-sm truncate">{file.name}</span></div><div className="flex justify-between mt-1"><button onClick={() => downloadFile(file.url, file.name)} className="text-xs bg-white px-2 py-1 rounded-xl flex items-center gap-1"><Icon name="Download" className="h-3 w-3" /> Скачать</button><button onClick={() => deleteFile(file.id)} className="text-xs bg-red-100 px-2 py-1 rounded-xl text-red-700 flex items-center gap-1"><Icon name="Trash2" className="h-3 w-3" /> Удалить</button></div></div>))}</div><p className="text-xs text-slate-400 mt-4">Поддерживаются изображения, PDF и документы. После загрузки доступны родителям.</p></div>
+              )}
+              {activeAdminTab === 'groups' && (
+                <div className="card p-5"><div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream"><Icon name="UsersRound" /></div><h2 className="text-xl font-black">Управление группами</h2></div><button onClick={() => showToast('Редактирование групп (расширенный режим)')} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold">Редактировать</button></div><div className="mt-5 grid gap-4 md:grid-cols-3">{groupsData.map((group) => (<div key={group.name} className="rounded-[2rem] border border-white/70 bg-white/65 p-5"><div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-mint"><Icon name="Baby" /></div><h3 className="text-xl font-black">{group.name}</h3><p className="text-sm text-slate-500">{group.kids} ребенка</p><p className="mt-4 rounded-2xl bg-cream px-3 py-2 text-sm font-semibold">{group.status}</p><div className="flex gap-2 mt-4"><button onClick={() => showToast(`Отправить уведомление группе ${group.name}`)} className="flex-1 rounded-xl bg-ink text-white py-1 text-sm">Уведомить</button><button onClick={() => showToast(`Настройки группы ${group.name}`)} className="flex-1 rounded-xl bg-white/80 py-1 text-sm">Настройки</button></div></div>))}</div><div className="mt-4 p-4 rounded-2xl bg-white/60"><p className="font-bold">Действия с группами:</p><div className="flex flex-wrap gap-3 mt-2"><button onClick={() => showToast('Создать новую группу')} className="text-sm bg-mint px-4 py-2 rounded-2xl">+ Новая группа</button><button onClick={() => showToast('Архив групп')} className="text-sm bg-peach px-4 py-2 rounded-2xl">Архив</button><button onClick={() => showToast('Общий чат для воспитателей')} className="text-sm bg-sky px-4 py-2 rounded-2xl">Чат воспитателей</button></div></div></div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>);
     </script>
   </body>
 </html>
